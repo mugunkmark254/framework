@@ -62,6 +62,24 @@ final class QueryBuilderTest extends TestCase
         }
     }
 
+    public function testFirstDoesNotChangeTheBuildersExistingLimit(): void
+    {
+        $query = new QueryBuilder($this->pdo, 'users');
+        $query->insert(['name' => 'First', 'email' => 'first@example.com']);
+        $query->insert(['name' => 'Second', 'email' => 'second@example.com']);
+
+        $this->assertSame('First', $query->first()['name']);
+        $this->assertCount(2, $query->get());
+    }
+
+    public function testOffsetRequiresALimit(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Offset requires a limit.');
+
+        (new QueryBuilder($this->pdo, 'users'))->offset(10)->get();
+    }
+
     public function testDeleteRequiresAWhereCondition(): void
     {
         $query = new QueryBuilder($this->pdo, 'users');
