@@ -13,11 +13,11 @@ final class ContainerTest extends TestCase
     {
         $container = new Container();
 
-        $container->singleton(stdClass::class, fn () => new stdClass());
+        $container->singleton(\stdClass::class, fn () => new \stdClass());
 
         $this->assertSame(
-            $container->make(stdClass::class),
-            $container->make(stdClass::class)
+            $container->make(\stdClass::class),
+            $container->make(\stdClass::class)
         );
     }
 }
