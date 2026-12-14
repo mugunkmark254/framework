@@ -66,6 +66,7 @@ final class Validator
         }
 
         match ($name) {
+            'required' => null,
             'string' => is_string($value) ?: $this->add($field, 'The field must be a string.'),
             'integer' => filter_var($value, FILTER_VALIDATE_INT) !== false ?: $this->add($field, 'The field must be an integer.'),
             'numeric' => is_numeric($value) ?: $this->add($field, 'The field must be numeric.'),
