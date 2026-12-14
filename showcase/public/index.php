@@ -49,6 +49,7 @@ $groups = [
     section{padding:34px 0 48px}.sectionhead{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:22px}h2{font-size:26px;letter-spacing:-.7px;margin:6px 0}.sub{color:var(--muted);margin:0;max-width:650px}
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:linear-gradient(145deg,#141f34,#101829);border:1px solid var(--line);border-radius:13px;padding:20px}.card h3{margin:8px 0 5px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:13px}.tag{display:inline-block;border:1px solid #34506b;border-radius:30px;padding:3px 8px;color:var(--cyan);font-size:10px;font-weight:750;letter-spacing:.5px}
     .architecture{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.layer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px;min-height:155px}.layer .num{color:var(--cyan);font-size:11px;font-weight:800}.layer h3{font-size:15px;margin:9px 0}.layer p{font-size:12px;color:var(--muted);margin:0}.component-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.component{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.component strong{font-size:13px}.component small{display:block;color:var(--muted);font-size:11px}.status{font-size:10px;color:var(--green);white-space:nowrap}
+    .explorer{display:grid;grid-template-columns:.8fr 1.2fr;gap:14px}.explorer-map{display:grid;gap:9px}.layer-button{width:100%;text-align:left;display:grid;grid-template-columns:34px 1fr;column-gap:10px;align-items:center;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer;font:inherit}.layer-button>span{grid-row:span 2;color:var(--cyan);font:700 11px ui-monospace,monospace}.layer-button strong{font-size:13px}.layer-button small{font-size:11px;color:var(--muted)}.layer-button.active{border-color:var(--cyan);background:#14283a;box-shadow:inset 3px 0 var(--cyan)}.layer-button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.explorer-detail{background:linear-gradient(145deg,#141f34,#0e1728);border:1px solid #30435f;border-radius:13px;padding:22px;min-width:0}.detail-kicker,.detail-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--cyan)}.explorer-detail h3{font-size:21px;margin:8px 0}.explorer-detail p{font-size:13px;color:var(--muted);line-height:1.8}.explorer-detail ul{padding-left:18px;color:#d5e2f5;font:12px/1.9 ui-monospace,monospace}.explorer-detail pre{margin:9px 0 15px;padding:13px;background:#080d19;border:1px solid #26334c;border-radius:8px;font-size:11px;line-height:1.8}.explorer-note{color:var(--muted);font-size:11px;margin-top:12px}
     .demo{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;background:linear-gradient(120deg,#14243b,#111a2d);border:1px solid #30435f;border-radius:16px;padding:28px}.demo h2{margin-top:8px}.demo p{color:var(--muted)}.demo-panel{border:1px solid #354660;border-radius:12px;padding:16px;background:#0c1424}.demo-row{display:flex;justify-content:space-between;padding:11px 2px;border-bottom:1px solid #ffffff12;font-size:12px}.demo-row:last-child{border:0}.pill{color:var(--green);background:#1b4937;padding:3px 8px;border-radius:20px;font-size:10px}
     footer{margin-top:45px;padding:24px 0;border-top:1px solid #ffffff12;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     @media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:54px;gap:28px}.grid{grid-template-columns:repeat(2,1fr)}.architecture{grid-template-columns:repeat(2,1fr)}.demo{grid-template-columns:1fr}}
@@ -97,6 +98,32 @@ $app-&gt;get(<span class="green">'/hello/{name}'</span>,
     </div>
   </section>
 
+  <section id="explorer">
+    <div class="sectionhead"><div><div class="eyebrow">Explore the codebase</div><h2>Interactive architecture explorer</h2></div><p class="sub">Select a layer to see what it currently does and where its implementation lives in the repository.</p></div>
+    <div class="explorer">
+      <div class="explorer-map" role="tablist" aria-label="Framework architecture layers">
+        <button class="layer-button active" type="button" role="tab" aria-selected="true" data-layer="application"><span>01</span><strong>Application & routing</strong><small>Entry point · dispatch</small></button>
+        <button class="layer-button" type="button" role="tab" aria-selected="false" data-layer="http"><span>02</span><strong>HTTP foundation</strong><small>Request · response</small></button>
+        <button class="layer-button" type="button" role="tab" aria-selected="false" data-layer="middleware"><span>03</span><strong>Middleware pipeline</strong><small>Request processing</small></button>
+        <button class="layer-button" type="button" role="tab" aria-selected="false" data-layer="services"><span>04</span><strong>Core services</strong><small>Container · configuration</small></button>
+        <button class="layer-button" type="button" role="tab" aria-selected="false" data-layer="features"><span>05</span><strong>Application features</strong><small>Auth · validation · database</small></button>
+      </div>
+      <article class="explorer-detail" role="tabpanel" aria-live="polite">
+        <div class="detail-kicker" id="detail-kicker">LAYER 01 · REQUEST LIFECYCLE</div>
+        <h3 id="detail-title">Application & routing</h3>
+        <p id="detail-copy">Application owns the main lifecycle: it creates core services, registers routes and middleware, captures a request, then dispatches it through the middleware pipeline to the router.</p>
+        <div class="detail-label">SOURCE FILES</div>
+        <ul id="detail-files"><li><code>src/Application.php</code></li><li><code>src/Router.php</code></li></ul>
+        <div class="detail-label">CURRENT API</div>
+        <pre id="detail-code">$app->get('/hello/{name}', $handler);
+$app->post('/items', $handler);
+$response = $app->handle($request);</pre>
+        <a class="textlink" id="detail-link" href="https://github.com/mugunkmark254/framework/tree/main/src" target="_blank" rel="noreferrer">Browse implementation on GitHub ↗</a>
+      </article>
+    </div>
+    <p class="explorer-note">The explorer reflects the current source tree, not a promise of features that have not been implemented. Click each layer to inspect it.</p>
+  </section>
+
   <section id="components">
     <div class="sectionhead"><div><div class="eyebrow">Inside the framework</div><h2>Component catalogue</h2></div><p class="sub">A guided index of the main areas currently represented in the codebase. Documentation and hands-on examples will grow alongside implementation.</p></div>
     <div class="component-list">
@@ -114,5 +141,92 @@ $app-&gt;get(<span class="green">'/hello/{name}'</span>,
   </section>
 </main>
 <footer class="wrap"><span>© <?= date('Y') ?> Taydence Framework · Built in the open.</span><span>Learning-first · Lightweight · Extensible</span></footer>
-</body>
+
+<script>
+(() => {
+  const layers = {
+    application: {
+      kicker: 'LAYER 01 · REQUEST LIFECYCLE',
+      title: 'Application & routing',
+      copy: 'Application owns the main lifecycle: it creates core services, registers routes and middleware, captures a request, then dispatches it through the middleware pipeline to the router.',
+      files: ['src/Application.php', 'src/Router.php'],
+      code: "$app->get('/hello/{name}', $handler);\n$app->post('/items', $handler);\n$response = $app->handle($request);",
+      path: 'src'
+    },
+    http: {
+      kicker: 'LAYER 02 · HTTP PRIMITIVES',
+      title: 'HTTP foundation',
+      copy: 'Request holds the HTTP method, path, query values and submitted body. Response carries content, status and headers, and can emit JSON responses.',
+      files: ['src/Http/Request.php', 'src/Http/Response.php'],
+      code: "$request = Request::capture();\n$response = Response::json(['ok' => true]);\n$response->send();",
+      path: 'src/Http'
+    },
+    middleware: {
+      kicker: 'LAYER 03 · REQUEST PIPELINE',
+      title: 'Middleware pipeline',
+      copy: 'Application sends each request through MiddlewarePipeline before the router. Middleware can inspect a request, pass it onward, or return a response early.',
+      files: ['src/Http/MiddlewarePipeline.php', 'src/Http/MiddlewareInterface.php', 'src/Application.php'],
+      code: "$app->middleware($middleware);\n$response = $app->handle($request);",
+      path: 'src/Http'
+    },
+    services: {
+      kicker: 'LAYER 04 · DEPENDENCY MANAGEMENT',
+      title: 'Container & configuration',
+      copy: 'Application creates a dependency container and registers shared Env and Config instances. It exposes binding, singleton, instance and make methods for application services.',
+      files: ['src/Application.php', 'src/Container.php', 'src/Config.php', 'src/Env.php'],
+      code: "$app->bind(Service::class, $factory);\n$app->singleton(Cache::class, $factory);\n$service = $app->make(Service::class);",
+      path: 'src'
+    },
+    features: {
+      kicker: 'LAYER 05 · APPLICATION CAPABILITIES',
+      title: 'Authentication, validation & data',
+      copy: 'The current source includes session-based authentication, a reusable validator and a PDO-backed query builder. These are framework building blocks; the showcase inventory application is still to be integrated.',
+      files: ['src/Auth/Authenticator.php', 'src/Validation/Validator.php', 'src/Database/QueryBuilder.php'],
+      code: "$app->auth();\n$app->validate($input, ['email' => 'required|email']);\n$query->where('id', '=', 1)->first();",
+      path: 'src'
+    }
+  };
+  const buttons = Array.from(document.querySelectorAll('.layer-button'));
+  const fields = {
+    kicker: document.getElementById('detail-kicker'),
+    title: document.getElementById('detail-title'),
+    copy: document.getElementById('detail-copy'),
+    files: document.getElementById('detail-files'),
+    code: document.getElementById('detail-code'),
+    link: document.getElementById('detail-link')
+  };
+  function selectLayer(key) {
+    const item = layers[key];
+    if (!item) return;
+    buttons.forEach(button => {
+      const active = button.dataset.layer === key;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    fields.kicker.textContent = item.kicker;
+    fields.title.textContent = item.title;
+    fields.copy.textContent = item.copy;
+    fields.files.replaceChildren(...item.files.map(file => {
+      const li = document.createElement('li');
+      const code = document.createElement('code');
+      code.textContent = file;
+      li.append(code);
+      return li;
+    }));
+    fields.code.textContent = item.code;
+    fields.link.href = 'https://github.com/mugunkmark254/framework/tree/main/' + item.path;
+  }
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => selectLayer(button.dataset.layer));
+    button.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      const next = (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[next].focus();
+      selectLayer(buttons[next].dataset.layer);
+    });
+  });
+})();
+</script>
+\n</body>
 </html>
