@@ -61,7 +61,7 @@ $groups = [
 <body>
 <header class="top wrap">
   <a class="brand" href="#"><span class="mark">T</span><span>Taydence <span style="color:var(--cyan)">Framework</span></span></a>
-  <nav aria-label="Main navigation"><a href="#architecture">Architecture</a><a href="#components">Components</a><a href="#demo">Demo</a><a href="https://github.com/mugunkmark254/framework" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
+  <nav aria-label="Main navigation"><a href="#architecture">Architecture</a><a href="#components">Components</a><a href="#guides">Guides</a><a href="#demo">Demo</a><a href="https://github.com/mugunkmark254/framework" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
 </header>
 <main class="wrap">
   <section class="hero">
@@ -159,6 +159,36 @@ if ($auth->attempt($email, $password)) {
 }</pre><a href="https://github.com/mugunkmark254/framework/blob/main/src/Auth/Authenticator.php" target="_blank" rel="noreferrer">Read Authenticator source ↗</a></article>
     </div>
     <p class="explorer-note">These are reference examples, not complete standalone applications. The documentation describes the current codebase and will expand as components mature.</p>
+  </section>
+
+  <section id="guides">
+    <div class="sectionhead"><div><div class="eyebrow">From concept to working code</div><h2>Your first Taydence route</h2></div><p class="sub">A short, source-aligned walkthrough using the framework's current application entry point and HTTP APIs.</p></div>
+    <div class="reference-grid">
+      <article class="reference-card"><span class="tag">STEP 01</span><h3>Boot the application</h3><p>Install dependencies, create the public entry point and load Composer's autoloader. The framework's example application starts from <code>public/index.php</code>.</p><pre>require dirname(__DIR__) . '/vendor/autoload.php';
+
+use Taydence\\Application;
+
+$app = new Application();</pre><a href="https://github.com/mugunkmark254/framework/blob/main/public/index.php" target="_blank" rel="noreferrer">Inspect the current entry point ↗</a></article>
+      <article class="reference-card"><span class="tag">STEP 02</span><h3>Register a route</h3><p>Register a GET route with a callable. The router passes the Request first, followed by any dynamic route parameters in path order.</p><pre>use Taydence\\Http\\Request;
+
+$app->get('/hello/{name}',
+    function (Request $request, string $name) {
+        return 'Hello ' . $name;
+    }
+);</pre><a href="https://github.com/mugunkmark254/framework/blob/main/src/Router.php" target="_blank" rel="noreferrer">Inspect route dispatch ↗</a></article>
+      <article class="reference-card"><span class="tag">STEP 03</span><h3>Return a response</h3><p>A route may return a string or a Response object. Use the JSON factory when returning structured data and an appropriate HTTP status.</p><pre>use Taydence\\Http\\Response;
+
+$app->get('/api/status',
+    fn () => Response::json([
+        'status' => 'ok',
+    ])
+);</pre><a href="https://github.com/mugunkmark254/framework/blob/main/src/Http/Response.php" target="_blank" rel="noreferrer">Inspect response handling ↗</a></article>
+      <article class="reference-card"><span class="tag">STEP 04</span><h3>Run the application</h3><p>Call run() after registering middleware and routes. It captures the incoming HTTP request, dispatches it and sends the resulting response.</p><pre>$app->get('/hello/{name}', $handler);
+
+// Register routes and middleware above.
+$app->run();</pre><a href="https://github.com/mugunkmark254/framework/blob/main/src/Application.php" target="_blank" rel="noreferrer">Inspect the application lifecycle ↗</a></article>
+    </div>
+    <p class="explorer-note">Local development: from the repository root, run <code>composer install</code>, then <code>php -S 127.0.0.1:8000 -t public</code>. Open <code>http://127.0.0.1:8000/hello/Mark</code>. This walkthrough describes the current GET/POST router; it does not imply support for other HTTP verbs.</p>
   </section>
 
   <section id="demo">
