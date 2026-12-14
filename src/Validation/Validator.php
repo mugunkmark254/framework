@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Taydence\Validation;
 
+use InvalidArgumentException;
+
 final class Validator
 {
     private array $errors = [];
@@ -14,6 +16,8 @@ final class Validator
 
     public function validate(array $rules): array
     {
+        $this->errors = [];
+
         foreach ($rules as $field => $ruleSet) {
             $rulesForField = is_string($ruleSet)
                 ? explode('|', $ruleSet)
@@ -70,7 +74,7 @@ final class Validator
             'max' => $this->checkMax($field, $value, (float) $argument),
             'in' => in_array((string) $value, explode(',', (string) $argument), true) ?: $this->add($field, 'The selected value is invalid.'),
             'nullable' => null,
-            default => null,
+            default => throw new InvalidArgumentException("Unknown validation rule [{$name}]."),
         };
     }
 
