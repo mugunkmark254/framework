@@ -64,6 +64,9 @@ final class Authenticator
         $this->startSession();
         $this->user = null;
         unset($_SESSION['taydence_user_id']);
+
+        // Invalidate the previous session ID while preserving unrelated session data.
+        session_regenerate_id(true);
     }
 
     private function startSession(): void
