@@ -1,0 +1,46 @@
+name: Showcase
+
+on:
+  push:
+    paths:
+      - 'showcase/**'
+      - '.github/workflows/showcase.yml'
+  pull_request:
+    paths:
+      - 'showcase/**'
+      - '.github/workflows/showcase.yml'
+
+jobs:
+  php-smoke-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Check PHP syntax
+        run: php -l showcase/public/index.php
+
+      - name: Start showcase server
+        run: |
+          php -S 127.0.0.1:8080 -t showcase/public > /tmp/taydence-showcase.log 2>&1 &
+          echo $! > /tmp/taydence-showcase.pid
+
+      - name: Smoke test rendered portal
+        run: |
+          trap 'kill "$(cat /tmp/taydence-showcase.pid)" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8080/ -o /tmp/taydence-showcase.html; then
+              break
+            fi
+            sleep 0.5
+          done
+          test -s /tmp/taydence-showcase.html
+          grep -q 'Taydence Framework' /tmp/taydence-showcase.html
+          grep -q 'Architecture at a glance' /tmp/taydence-showcase.html
+          grep -q 'Component catalogue' /tmp/taydence-showcase.html
