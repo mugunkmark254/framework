@@ -87,7 +87,7 @@ final class Container
         }
 
         throw new RuntimeException(
-            "Unable to resolve parameter [${$parameter->getName()}]."
+            'Unable to resolve parameter [' . $parameter->getName() . '].'
         );
     }
 }
