@@ -1,3 +1,5 @@
+[![Tests](https://github.com/mugunkmark254/framework/actions/workflows/tests.yml/badge.svg)](https://github.com/mugunkmark254/framework/actions/workflows/tests.yml)
+
 # Taydence Framework
 
 Taydence Framework is a small PHP web framework built from scratch to understand how frameworks such as Laravel work internally.
