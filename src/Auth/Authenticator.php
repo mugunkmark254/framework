@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Taydence\Auth;
 
+use RuntimeException;
 use Taydence\Database\Database;
 
 final class Authenticator
@@ -23,14 +24,24 @@ final class Authenticator
             ->where($this->identifier, '=', $identifier)
             ->first();
 
-        if ($user === null || !isset($user['password']) || !password_verify($password, $user['password'])) {
+        if (
+            $user === null
+            || !isset($user['password'])
+            || !isset($user['id'])
+            || (!is_int($user['id']) && !is_string($user['id']))
+            || !password_verify($password, $user['password'])
+        ) {
             $this->user = null;
+
             return false;
         }
 
+        if (!session_regenerate_id(true)) {
+            throw new RuntimeException('Unable to regenerate the authentication session ID.');
+        }
+
+        $_SESSION['taydence_user_id'] = $user['id'];
         $this->user = $user;
-        session_regenerate_id(true);
-        $_SESSION['taydence_user_id'] = $user['id'] ?? null;
 
         return true;
     }
@@ -66,13 +77,15 @@ final class Authenticator
         unset($_SESSION['taydence_user_id']);
 
         // Invalidate the previous session ID while preserving unrelated session data.
-        session_regenerate_id(true);
+        if (!session_regenerate_id(true)) {
+            throw new RuntimeException('Unable to regenerate the session ID during logout.');
+        }
     }
 
     private function startSession(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
+        if (session_status() === PHP_SESSION_NONE && !session_start()) {
+            throw new RuntimeException('Unable to start the authentication session.');
         }
     }
 
