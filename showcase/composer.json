@@ -1,0 +1,8 @@
+{
+  "name": "taydence/framework-showcase",
+  "description": "Developer portal and interactive showcase for Taydence Framework.",
+  "type": "project",
+  "require": {
+    "php": "^8.2"
+  }
+}
