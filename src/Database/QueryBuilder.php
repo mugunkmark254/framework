@@ -81,9 +81,15 @@ final class QueryBuilder
 
     public function first(): ?array
     {
-        $this->limit(1);
-        $rows = $this->get();
-        return $rows[0] ?? null;
+        $previousLimit = $this->limitValue;
+        $this->limitValue = 1;
+
+        try {
+            $rows = $this->get();
+            return $rows[0] ?? null;
+        } finally {
+            $this->limitValue = $previousLimit;
+        }
     }
 
     public function insert(array $data): int
@@ -167,6 +173,10 @@ final class QueryBuilder
         }
 
         if ($this->offsetValue !== null) {
+            if ($this->limitValue === null) {
+                throw new InvalidArgumentException('Offset requires a limit.');
+            }
+
             $sql .= ' OFFSET ' . $this->offsetValue;
         }
 
