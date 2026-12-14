@@ -54,6 +54,42 @@ final class AuthenticationTest extends TestCase
         }
     }
 
+
+    public function testAuthenticationRejectsUsersWithoutAUsableId(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
+        session_id('taydence-auth-missing-id-' . bin2hex(random_bytes(8)));
+        $this->assertTrue(session_start());
+
+        try {
+            $_SESSION = [];
+
+            $database = new Database(new Connection(['driver' => 'sqlite']));
+            $database->pdo()->exec(
+                'CREATE TABLE users (email TEXT, password TEXT)'
+            );
+            $database->table('users')->insert([
+                'email' => 'user@example.com',
+                'password' => Authenticator::hashPassword('correct-password'),
+            ]);
+
+            $auth = new Authenticator($database);
+
+            $this->assertFalse($auth->attempt('user@example.com', 'correct-password'));
+            $this->assertArrayNotHasKey('taydence_user_id', $_SESSION);
+            $this->assertFalse($auth->check());
+        } finally {
+            $_SESSION = [];
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_destroy();
+            }
+            session_id('');
+        }
+    }
+
     public function testPasswordsAreHashedAndVerified(): void
     {
         $hash = Authenticator::hashPassword('secret-password');
