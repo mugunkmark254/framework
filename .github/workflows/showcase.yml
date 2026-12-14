@@ -44,3 +44,6 @@ jobs:
           grep -q 'Taydence Framework' /tmp/taydence-showcase.html
           grep -q 'Architecture at a glance' /tmp/taydence-showcase.html
           grep -q 'Component catalogue' /tmp/taydence-showcase.html
+          grep -q 'Component documentation' /tmp/taydence-showcase.html
+          grep -q 'Your first Taydence route' /tmp/taydence-showcase.html
+          grep -q 'STEP 04' /tmp/taydence-showcase.html
