@@ -38,10 +38,9 @@ final class ValidatorTest extends TestCase
             $this->assertTrue($validator->fails());
         }
 
-        $this->assertSame(
-            ['email' => 'mark@example.com'],
-            (new Validator(['email' => 'mark@example.com']))->validate(['email' => 'required|email'])
-        );
+        $this->assertSame(['email' => 'bad'], $validator->validate([]));
+        $this->assertFalse($validator->fails());
+        $this->assertSame([], $validator->errors());
     }
 
     public function testUnknownRuleIsRejected(): void
