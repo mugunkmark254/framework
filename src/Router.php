@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Taydence;
 
+use InvalidArgumentException;
+use LogicException;
 use Taydence\Http\Request;
 use Taydence\Http\Response;
 
@@ -31,9 +33,19 @@ final class Router
 
     private function add(string $method, string $path, callable|array $handler): void
     {
+        $normalizedPath = $this->normalize($path);
+
+        foreach ($this->routes[$method] ?? [] as $registeredRoute) {
+            if ($registeredRoute['path'] === $normalizedPath) {
+                throw new LogicException(
+                    "A {$method} route for [{$normalizedPath}] is already registered."
+                );
+            }
+        }
+
         $this->routes[$method][] = [
-            'path' => $path,
-            'regex' => $this->compile($path),
+            'path' => $normalizedPath,
+            'regex' => $this->compile($normalizedPath),
             'handler' => $handler,
         ];
     }
@@ -46,7 +58,7 @@ final class Router
     public function dispatch(Request $request): Response
     {
         foreach ($this->routes[$request->method()] ?? [] as $route) {
-            if (!preg_match($route['regex'], $this->normalize($request->path()), $matches)) {
+            if (preg_match($route['regex'], $this->normalize($request->path()), $matches) !== 1) {
                 continue;
             }
 
@@ -70,7 +82,15 @@ final class Router
     {
         if (is_array($handler)) {
             [$controller, $method] = $handler;
-            $handler = [$this->container->make($controller), $method];
+            $controller = is_object($controller)
+                ? $controller
+                : $this->container->make($controller);
+
+            $handler = [$controller, $method];
+
+            if (!is_callable($handler)) {
+                throw new LogicException('The registered controller method is not callable.');
+            }
         }
 
         return $handler($request, ...array_values($parameters));
@@ -79,30 +99,51 @@ final class Router
     private function compile(string $path): string
     {
         $path = $this->normalize($path);
+        $trimmedPath = trim($path, '/');
 
-        $parts = array_filter(
-            explode('/', trim($path, '/')),
-            static fn (string $part) => $part !== ''
-        );
-
-        $compiled = [];
-
-        foreach ($parts as $part) {
-            if (preg_match('/^\{([A-Za-z_][A-Za-z0-9_]*)\}$/', $part, $match) === 1) {
-                $compiled[] = '(?P<' . $match[1] . '>[^/]+)';
-            } else {
-                $compiled[] = preg_quote($part, '#');
-            }
+        if ($trimmedPath === '') {
+            return '#^/$#';
         }
 
-        $pattern = $compiled === [] ? '/' : '/' . implode('/', $compiled);
+        $parts = explode('/', $trimmedPath);
+        $compiled = [];
+        $parameterNames = [];
 
-        return '#^' . $pattern . '/?$#';
+        foreach ($parts as $part) {
+            if ($part === '') {
+                throw new InvalidArgumentException('Route paths cannot contain empty segments.');
+            }
+
+            if (str_contains($part, '{') || str_contains($part, '}')) {
+                if (preg_match('/^\{([A-Za-z_][A-Za-z0-9_]*)\}$/', $part, $match) !== 1) {
+                    throw new InvalidArgumentException(
+                        "Malformed route parameter segment [{$part}]."
+                    );
+                }
+
+                $name = $match[1];
+
+                if (isset($parameterNames[$name])) {
+                    throw new InvalidArgumentException(
+                        "Route parameter [{$name}] is defined more than once."
+                    );
+                }
+
+                $parameterNames[$name] = true;
+                $compiled[] = '(?P<' . $name . '>[^/]+)';
+                continue;
+            }
+
+            $compiled[] = preg_quote($part, '#');
+        }
+
+        return '#^/' . implode('/', $compiled) . '/?$#';
     }
 
     private function normalize(string $path): string
     {
         $path = '/' . trim($path, '/');
+
         return $path === '//' ? '/' : $path;
     }
 }
