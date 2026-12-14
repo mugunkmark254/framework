@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Taydence\Tests;
 
+use InvalidArgumentException;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use Taydence\Database\QueryBuilder;
@@ -41,4 +42,39 @@ final class QueryBuilderTest extends TestCase
         $this->assertSame(1, $deleted);
         $this->assertNull($query->where('id', '=', $id)->first());
     }
+
+    public function testEmptyInsertAndUpdateAreRejected(): void
+    {
+        $query = new QueryBuilder($this->pdo, 'users');
+
+        try {
+            $query->insert([]);
+            $this->fail('Empty inserts must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertSame('Insert data cannot be empty.', $exception->getMessage());
+        }
+
+        try {
+            $query->update([]);
+            $this->fail('Empty updates must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertSame('Update data cannot be empty.', $exception->getMessage());
+        }
+    }
+
+    public function testDeleteRequiresAWhereCondition(): void
+    {
+        $query = new QueryBuilder($this->pdo, 'users');
+        $query->insert(['name' => 'Keep me', 'email' => 'keep@example.com']);
+
+        try {
+            $query->delete();
+            $this->fail('A delete without WHERE must be rejected.');
+        } catch (InvalidArgumentException $exception) {
+            $this->assertSame('Delete requires at least one WHERE condition.', $exception->getMessage());
+        }
+
+        $this->assertCount(1, $query->get());
+    }
+
 }
