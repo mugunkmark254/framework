@@ -88,6 +88,10 @@ final class QueryBuilder
 
     public function insert(array $data): int
     {
+        if ($data === []) {
+            throw new InvalidArgumentException('Insert data cannot be empty.');
+        }
+
         $columns = array_keys($data);
         foreach ($columns as $column) {
             if (!$this->isIdentifier($column)) {
@@ -114,6 +118,10 @@ final class QueryBuilder
 
     public function update(array $data): int
     {
+        if ($data === []) {
+            throw new InvalidArgumentException('Update data cannot be empty.');
+        }
+
         $sets = [];
         $bindings = $this->bindings;
 
@@ -135,6 +143,10 @@ final class QueryBuilder
 
     public function delete(): int
     {
+        if ($this->wheres === []) {
+            throw new InvalidArgumentException('Delete requires at least one WHERE condition.');
+        }
+
         $sql = 'DELETE FROM ' . $this->table . $this->whereSql();
         $statement = $this->pdo->prepare($sql);
         $statement->execute($this->bindings);
